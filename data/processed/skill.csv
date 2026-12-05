@@ -1,9 +1,9 @@
 var,lead,rpss,hit_rate,n
 precipitacao,3,-0.0002,0.3757,567
-precipitacao,6,-0.0048,0.3387,564
-precipitacao,12,-0.0014,0.3602,558
-precipitacao,24,0.0071,0.3791,546
+precipitacao,6,-0.0051,0.3434,565
+precipitacao,12,-0.0019,0.3578,559
+precipitacao,24,0.0076,0.3821,547
 temperatura,3,0.0417,0.4127,567
-temperatura,6,0.0144,0.3635,564
-temperatura,12,-0.0158,0.3244,558
-temperatura,24,0.0173,0.3645,546
+temperatura,6,0.0143,0.3699,565
+temperatura,12,-0.0171,0.3184,559
+temperatura,24,0.0171,0.3675,547

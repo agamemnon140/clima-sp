@@ -4,10 +4,6 @@
     "descricao": "Anomalia de temperatura da superfície do mar no Pacífico equatorial central (região Niño 3.4), em °C. Acima de +0,5 por vários meses = El Niño; abaixo de -0,5 = La Niña. É o principal motor da previsibilidade sazonal: El Niño tende a verões mais quentes e chuvosos no Sudeste; La Niña, mais secos.",
     "serie": [
       {
-        "mes": "2024-10",
-        "valor": -0.19
-      },
-      {
         "mes": "2024-11",
         "valor": -0.29
       },
@@ -97,10 +93,14 @@
       },
       {
         "mes": "2026-09",
-        "valor": 2.46
+        "valor": 2.51
+      },
+      {
+        "mes": "2026-10",
+        "valor": 2.73
       }
     ],
-    "ultimo": 2.46
+    "ultimo": 2.73
   },
   "tsa": {
     "nome": "TSA (Atlântico Sul tropical)",
@@ -313,10 +313,6 @@
     "descricao": "Mede a posição do cinturão de ventos de oeste do Hemisfério Sul (adimensional). Fase negativa facilita a chegada de frentes frias ao Sudeste (mais chuva/frio); fase positiva tende a bloqueá-las.",
     "serie": [
       {
-        "mes": "2024-11",
-        "valor": 1.02
-      },
-      {
         "mes": "2024-12",
         "valor": -0.83
       },
@@ -407,12 +403,16 @@
       {
         "mes": "2026-10",
         "valor": 0.36
+      },
+      {
+        "mes": "2026-11",
+        "valor": 0.99
       }
     ],
-    "ultimo": 0.36
+    "ultimo": 0.99
   },
   "enso": {
     "estado": "El Niño",
-    "oni": 2.46
+    "oni": 2.73
   }
 }

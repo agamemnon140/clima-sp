@@ -9,23 +9,23 @@
   {
     "var": "precipitacao",
     "lead": 6,
-    "rpss": -0.0048,
-    "hit_rate": 0.3387,
-    "n": 564
+    "rpss": -0.0051,
+    "hit_rate": 0.3434,
+    "n": 565
   },
   {
     "var": "precipitacao",
     "lead": 12,
-    "rpss": -0.0014,
-    "hit_rate": 0.3602,
-    "n": 558
+    "rpss": -0.0019,
+    "hit_rate": 0.3578,
+    "n": 559
   },
   {
     "var": "precipitacao",
     "lead": 24,
-    "rpss": 0.0071,
-    "hit_rate": 0.3791,
-    "n": 546
+    "rpss": 0.0076,
+    "hit_rate": 0.3821,
+    "n": 547
   },
   {
     "var": "temperatura",
@@ -37,22 +37,22 @@
   {
     "var": "temperatura",
     "lead": 6,
-    "rpss": 0.0144,
-    "hit_rate": 0.3635,
-    "n": 564
+    "rpss": 0.0143,
+    "hit_rate": 0.3699,
+    "n": 565
   },
   {
     "var": "temperatura",
     "lead": 12,
-    "rpss": -0.0158,
-    "hit_rate": 0.3244,
-    "n": 558
+    "rpss": -0.0171,
+    "hit_rate": 0.3184,
+    "n": 559
   },
   {
     "var": "temperatura",
     "lead": 24,
-    "rpss": 0.0173,
-    "hit_rate": 0.3645,
-    "n": 546
+    "rpss": 0.0171,
+    "hit_rate": 0.3675,
+    "n": 547
   }
 ]

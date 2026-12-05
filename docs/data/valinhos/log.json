@@ -1,5 +1,43 @@
 [
   {
+    "mes": "2026-12",
+    "gerado_em": "2026-12-05T17:38:38+00:00",
+    "indices": {
+      "oni": 2.47,
+      "tsa": 0.37,
+      "dmi": 0.24,
+      "aao": 0.54
+    },
+    "defasagens_meses": {
+      "oni": 2,
+      "tsa": 3,
+      "dmi": 7,
+      "aao": 1
+    },
+    "enso": "El Niño",
+    "resumo": {
+      "estacao": "MAM 2027",
+      "chuva": {
+        "p_abaixo": 0.294,
+        "p_normal": 0.363,
+        "p_acima": 0.343,
+        "anomalia": 68.81,
+        "climatologia": 274.3,
+        "limiar_abaixo": -50.49,
+        "limiar_acima": 66.24
+      },
+      "temperatura": {
+        "p_abaixo": 0.261,
+        "p_normal": 0.251,
+        "p_acima": 0.487,
+        "anomalia": 1.04,
+        "climatologia": 20.6,
+        "limiar_abaixo": -0.21,
+        "limiar_acima": 0.24
+      }
+    }
+  },
+  {
     "mes": "2026-11",
     "gerado_em": "2026-11-23T00:27:57+00:00",
     "indices": {

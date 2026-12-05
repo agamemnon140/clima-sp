@@ -1042,7 +1042,8 @@
       "2026-07",
       "2026-08",
       "2026-09",
-      "2026-10"
+      "2026-10",
+      "2026-11"
     ],
     "precipitacao": [
       340.3,
@@ -2086,7 +2087,8 @@
       26.3,
       58.2,
       237.8,
-      241.0
+      241.0,
+      236.1
     ],
     "temperatura": [
       21.52,
@@ -3130,7 +3132,8 @@
       17.55,
       20.09,
       18.13,
-      19.24
+      19.24,
+      21.64
     ],
     "climatologia": {
       "precipitacao": [
@@ -4175,7 +4178,8 @@
         54.9,
         38.4,
         89.4,
-        114.7
+        114.7,
+        150.0
       ],
       "temperatura": [
         22.21,
@@ -5219,359 +5223,360 @@
         16.33,
         17.3,
         18.74,
-        19.97
+        19.97,
+        20.27
       ]
     }
   },
   "previsao": [
     {
-      "mes": "2026-11",
+      "mes": "2026-12",
       "lead": 0,
       "precipitacao": {
-        "esperado": 160.1,
-        "sigma": 48.7,
-        "climatologia": 150.0
-      },
-      "temperatura": {
-        "esperado": 21.75,
-        "sigma": 0.87,
-        "climatologia": 20.27
-      }
-    },
-    {
-      "mes": "2026-12",
-      "lead": 1,
-      "precipitacao": {
-        "esperado": 180.7,
-        "sigma": 56.7,
+        "esperado": 261.6,
+        "sigma": 51.0,
         "climatologia": 178.6
       },
       "temperatura": {
-        "esperado": 22.45,
-        "sigma": 0.77,
+        "esperado": 22.21,
+        "sigma": 0.83,
         "climatologia": 21.64
       }
     },
     {
       "mes": "2027-01",
-      "lead": 2,
+      "lead": 1,
       "precipitacao": {
-        "esperado": 272.3,
-        "sigma": 72.0,
+        "esperado": 255.8,
+        "sigma": 68.9,
         "climatologia": 234.5
       },
       "temperatura": {
-        "esperado": 22.59,
+        "esperado": 22.74,
         "sigma": 1.07,
         "climatologia": 22.21
       }
     },
     {
       "mes": "2027-02",
-      "lead": 3,
+      "lead": 2,
       "precipitacao": {
-        "esperado": 201.1,
-        "sigma": 79.1,
+        "esperado": 161.4,
+        "sigma": 76.6,
         "climatologia": 180.6
       },
       "temperatura": {
-        "esperado": 22.65,
-        "sigma": 1.07,
+        "esperado": 22.64,
+        "sigma": 1.0,
         "climatologia": 22.43
       }
     },
     {
       "mes": "2027-03",
-      "lead": 4,
+      "lead": 3,
       "precipitacao": {
-        "esperado": 132.4,
-        "sigma": 52.6,
+        "esperado": 133.6,
+        "sigma": 53.3,
         "climatologia": 151.7
       },
       "temperatura": {
-        "esperado": 21.87,
-        "sigma": 0.81,
+        "esperado": 21.98,
+        "sigma": 0.82,
         "climatologia": 21.48
       }
     },
     {
       "mes": "2027-04",
-      "lead": 5,
+      "lead": 4,
       "precipitacao": {
-        "esperado": 101.7,
-        "sigma": 40.9,
+        "esperado": 82.6,
+        "sigma": 43.5,
         "climatologia": 64.2
       },
       "temperatura": {
-        "esperado": 20.74,
-        "sigma": 1.1,
-        "climatologia": 20.11
-      }
-    },
-    {
-      "mes": "2027-05",
-      "lead": 6,
-      "precipitacao": {
-        "esperado": 104.5,
-        "sigma": 33.4,
-        "climatologia": 63.8
-      },
-      "temperatura": {
-        "esperado": 18.28,
-        "sigma": 1.03,
-        "climatologia": 17.59
-      }
-    },
-    {
-      "mes": "2027-06",
-      "lead": 7,
-      "precipitacao": {
-        "esperado": 71.4,
-        "sigma": 54.7,
-        "climatologia": 46.9
-      },
-      "temperatura": {
-        "esperado": 16.35,
-        "sigma": 1.15,
-        "climatologia": 16.71
-      }
-    },
-    {
-      "mes": "2027-07",
-      "lead": 8,
-      "precipitacao": {
-        "esperado": 10.4,
-        "sigma": 46.4,
-        "climatologia": 54.9
-      },
-      "temperatura": {
-        "esperado": 16.57,
-        "sigma": 1.15,
-        "climatologia": 16.33
-      }
-    },
-    {
-      "mes": "2027-08",
-      "lead": 9,
-      "precipitacao": {
-        "esperado": 0.0,
-        "sigma": 29.9,
-        "climatologia": 38.4
-      },
-      "temperatura": {
-        "esperado": 17.75,
-        "sigma": 1.22,
-        "climatologia": 17.3
-      }
-    },
-    {
-      "mes": "2027-09",
-      "lead": 10,
-      "precipitacao": {
-        "esperado": 100.1,
-        "sigma": 63.7,
-        "climatologia": 89.4
-      },
-      "temperatura": {
-        "esperado": 20.65,
-        "sigma": 1.23,
-        "climatologia": 18.74
-      }
-    },
-    {
-      "mes": "2027-10",
-      "lead": 11,
-      "precipitacao": {
-        "esperado": 184.0,
-        "sigma": 55.4,
-        "climatologia": 114.7
-      },
-      "temperatura": {
-        "esperado": 20.06,
-        "sigma": 1.21,
-        "climatologia": 19.97
-      }
-    },
-    {
-      "mes": "2027-11",
-      "lead": 12,
-      "precipitacao": {
-        "esperado": 140.7,
-        "sigma": 51.0,
-        "climatologia": 150.0
-      },
-      "temperatura": {
-        "esperado": 20.45,
-        "sigma": 1.12,
-        "climatologia": 20.27
-      }
-    },
-    {
-      "mes": "2027-12",
-      "lead": 13,
-      "precipitacao": {
-        "esperado": 149.6,
-        "sigma": 64.4,
-        "climatologia": 178.6
-      },
-      "temperatura": {
-        "esperado": 22.46,
-        "sigma": 0.87,
-        "climatologia": 21.64
-      }
-    },
-    {
-      "mes": "2028-01",
-      "lead": 14,
-      "precipitacao": {
-        "esperado": 291.6,
-        "sigma": 70.3,
-        "climatologia": 234.5
-      },
-      "temperatura": {
-        "esperado": 22.73,
-        "sigma": 1.11,
-        "climatologia": 22.21
-      }
-    },
-    {
-      "mes": "2028-02",
-      "lead": 15,
-      "precipitacao": {
-        "esperado": 177.9,
-        "sigma": 80.6,
-        "climatologia": 180.6
-      },
-      "temperatura": {
-        "esperado": 22.56,
-        "sigma": 1.08,
-        "climatologia": 22.43
-      }
-    },
-    {
-      "mes": "2028-03",
-      "lead": 16,
-      "precipitacao": {
-        "esperado": 126.0,
-        "sigma": 46.7,
-        "climatologia": 151.7
-      },
-      "temperatura": {
-        "esperado": 21.37,
-        "sigma": 0.78,
-        "climatologia": 21.48
-      }
-    },
-    {
-      "mes": "2028-04",
-      "lead": 17,
-      "precipitacao": {
-        "esperado": 75.2,
-        "sigma": 41.7,
-        "climatologia": 64.2
-      },
-      "temperatura": {
-        "esperado": 19.8,
+        "esperado": 20.76,
         "sigma": 1.07,
         "climatologia": 20.11
       }
     },
     {
-      "mes": "2028-05",
-      "lead": 18,
+      "mes": "2027-05",
+      "lead": 5,
       "precipitacao": {
-        "esperado": 25.7,
-        "sigma": 35.7,
+        "esperado": 84.9,
+        "sigma": 36.2,
         "climatologia": 63.8
       },
       "temperatura": {
-        "esperado": 17.46,
+        "esperado": 18.74,
+        "sigma": 1.04,
+        "climatologia": 17.59
+      }
+    },
+    {
+      "mes": "2027-06",
+      "lead": 6,
+      "precipitacao": {
+        "esperado": 56.0,
+        "sigma": 53.7,
+        "climatologia": 46.9
+      },
+      "temperatura": {
+        "esperado": 16.39,
+        "sigma": 1.16,
+        "climatologia": 16.71
+      }
+    },
+    {
+      "mes": "2027-07",
+      "lead": 7,
+      "precipitacao": {
+        "esperado": 29.4,
+        "sigma": 45.3,
+        "climatologia": 54.9
+      },
+      "temperatura": {
+        "esperado": 16.84,
         "sigma": 1.12,
+        "climatologia": 16.33
+      }
+    },
+    {
+      "mes": "2027-08",
+      "lead": 8,
+      "precipitacao": {
+        "esperado": 25.1,
+        "sigma": 30.8,
+        "climatologia": 38.4
+      },
+      "temperatura": {
+        "esperado": 17.64,
+        "sigma": 1.27,
+        "climatologia": 17.3
+      }
+    },
+    {
+      "mes": "2027-09",
+      "lead": 9,
+      "precipitacao": {
+        "esperado": 39.9,
+        "sigma": 66.2,
+        "climatologia": 89.4
+      },
+      "temperatura": {
+        "esperado": 20.52,
+        "sigma": 1.28,
+        "climatologia": 18.74
+      }
+    },
+    {
+      "mes": "2027-10",
+      "lead": 10,
+      "precipitacao": {
+        "esperado": 154.4,
+        "sigma": 55.6,
+        "climatologia": 114.7
+      },
+      "temperatura": {
+        "esperado": 20.59,
+        "sigma": 1.22,
+        "climatologia": 19.97
+      }
+    },
+    {
+      "mes": "2027-11",
+      "lead": 11,
+      "precipitacao": {
+        "esperado": 176.8,
+        "sigma": 50.9,
+        "climatologia": 150.0
+      },
+      "temperatura": {
+        "esperado": 21.03,
+        "sigma": 1.13,
+        "climatologia": 20.27
+      }
+    },
+    {
+      "mes": "2027-12",
+      "lead": 12,
+      "precipitacao": {
+        "esperado": 165.2,
+        "sigma": 62.8,
+        "climatologia": 178.6
+      },
+      "temperatura": {
+        "esperado": 22.82,
+        "sigma": 0.89,
+        "climatologia": 21.64
+      }
+    },
+    {
+      "mes": "2028-01",
+      "lead": 13,
+      "precipitacao": {
+        "esperado": 315.9,
+        "sigma": 66.2,
+        "climatologia": 234.5
+      },
+      "temperatura": {
+        "esperado": 22.46,
+        "sigma": 1.07,
+        "climatologia": 22.21
+      }
+    },
+    {
+      "mes": "2028-02",
+      "lead": 14,
+      "precipitacao": {
+        "esperado": 178.6,
+        "sigma": 81.7,
+        "climatologia": 180.6
+      },
+      "temperatura": {
+        "esperado": 22.73,
+        "sigma": 1.06,
+        "climatologia": 22.43
+      }
+    },
+    {
+      "mes": "2028-03",
+      "lead": 15,
+      "precipitacao": {
+        "esperado": 128.3,
+        "sigma": 51.8,
+        "climatologia": 151.7
+      },
+      "temperatura": {
+        "esperado": 21.17,
+        "sigma": 0.75,
+        "climatologia": 21.48
+      }
+    },
+    {
+      "mes": "2028-04",
+      "lead": 16,
+      "precipitacao": {
+        "esperado": 85.0,
+        "sigma": 40.9,
+        "climatologia": 64.2
+      },
+      "temperatura": {
+        "esperado": 19.76,
+        "sigma": 1.09,
+        "climatologia": 20.11
+      }
+    },
+    {
+      "mes": "2028-05",
+      "lead": 17,
+      "precipitacao": {
+        "esperado": 70.0,
+        "sigma": 36.8,
+        "climatologia": 63.8
+      },
+      "temperatura": {
+        "esperado": 17.55,
+        "sigma": 1.16,
         "climatologia": 17.59
       }
     },
     {
       "mes": "2028-06",
-      "lead": 19,
+      "lead": 18,
       "precipitacao": {
-        "esperado": 45.0,
-        "sigma": 53.3,
+        "esperado": 57.1,
+        "sigma": 51.7,
         "climatologia": 46.9
       },
       "temperatura": {
-        "esperado": 17.01,
+        "esperado": 16.74,
         "sigma": 1.23,
         "climatologia": 16.71
       }
     },
     {
       "mes": "2028-07",
-      "lead": 20,
+      "lead": 19,
       "precipitacao": {
-        "esperado": 1.5,
-        "sigma": 45.0,
+        "esperado": 0.0,
+        "sigma": 43.4,
         "climatologia": 54.9
       },
       "temperatura": {
-        "esperado": 16.85,
-        "sigma": 1.17,
+        "esperado": 16.71,
+        "sigma": 1.2,
         "climatologia": 16.33
       }
     },
     {
       "mes": "2028-08",
-      "lead": 21,
+      "lead": 20,
       "precipitacao": {
-        "esperado": 27.1,
-        "sigma": 32.0,
+        "esperado": 39.5,
+        "sigma": 31.7,
         "climatologia": 38.4
       },
       "temperatura": {
-        "esperado": 18.03,
-        "sigma": 1.14,
+        "esperado": 17.49,
+        "sigma": 1.16,
         "climatologia": 17.3
       }
     },
     {
       "mes": "2028-09",
-      "lead": 22,
+      "lead": 21,
       "precipitacao": {
-        "esperado": 88.6,
-        "sigma": 69.7,
+        "esperado": 46.1,
+        "sigma": 72.1,
         "climatologia": 89.4
       },
       "temperatura": {
-        "esperado": 19.74,
-        "sigma": 1.33,
+        "esperado": 20.32,
+        "sigma": 1.31,
         "climatologia": 18.74
       }
     },
     {
       "mes": "2028-10",
-      "lead": 23,
+      "lead": 22,
       "precipitacao": {
-        "esperado": 112.4,
-        "sigma": 59.3,
+        "esperado": 132.5,
+        "sigma": 57.6,
         "climatologia": 114.7
       },
       "temperatura": {
-        "esperado": 19.47,
-        "sigma": 1.08,
+        "esperado": 19.34,
+        "sigma": 1.11,
         "climatologia": 19.97
       }
     },
     {
       "mes": "2028-11",
-      "lead": 24,
+      "lead": 23,
       "precipitacao": {
-        "esperado": 171.9,
-        "sigma": 46.4,
+        "esperado": 152.3,
+        "sigma": 51.2,
         "climatologia": 150.0
       },
       "temperatura": {
         "esperado": 18.64,
-        "sigma": 1.01,
+        "sigma": 1.04,
         "climatologia": 20.27
+      }
+    },
+    {
+      "mes": "2028-12",
+      "lead": 24,
+      "precipitacao": {
+        "esperado": 157.8,
+        "sigma": 63.1,
+        "climatologia": 178.6
+      },
+      "temperatura": {
+        "esperado": 22.01,
+        "sigma": 0.88,
+        "climatologia": 21.64
       }
     }
   ]
