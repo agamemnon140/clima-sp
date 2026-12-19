@@ -1,6 +1,6 @@
 {
   "local": "Valinhos",
-  "gerado_em": "2026-12-05T17:38:38+00:00",
+  "gerado_em": "2026-12-19T14:48:07+00:00",
   "periodo_treino": "1979-presente",
   "climatologia": "1991-2020",
   "fonte_alvo": "Open-Meteo Archive API (selecao automatica de modelos)",
@@ -10,7 +10,7 @@
   },
   "defasagens_indices_meses": {
     "oni": 2,
-    "tsa": 3,
+    "tsa": 2,
     "dmi": 7,
     "aao": 1
   },

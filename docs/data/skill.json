@@ -37,15 +37,15 @@
   {
     "var": "temperatura",
     "lead": 6,
-    "rpss": 0.0143,
-    "hit_rate": 0.3699,
+    "rpss": 0.0161,
+    "hit_rate": 0.3735,
     "n": 565
   },
   {
     "var": "temperatura",
     "lead": 12,
-    "rpss": -0.0171,
-    "hit_rate": 0.3184,
+    "rpss": -0.0163,
+    "hit_rate": 0.3202,
     "n": 559
   },
   {

@@ -107,10 +107,6 @@
     "descricao": "Anomalia de temperatura do Atlântico tropical sul (equador a ~20°S), em °C. Atlântico mais quente (positivo) fornece mais umidade para a ZCAS — o corredor de chuva que atravessa o Sudeste no verão.",
     "serie": [
       {
-        "mes": "2024-10",
-        "valor": 0.28
-      },
-      {
         "mes": "2024-11",
         "valor": 0.22
       },
@@ -201,9 +197,13 @@
       {
         "mes": "2026-09",
         "valor": 0.57
+      },
+      {
+        "mes": "2026-10",
+        "valor": 0.72
       }
     ],
-    "ultimo": 0.57
+    "ultimo": 0.72
   },
   "dmi": {
     "nome": "DMI (Dipolo do Oceano Índico)",

@@ -2,14 +2,14 @@
   "inicializacao": "2026-12",
   "indices_usados": {
     "oni": 2.47,
-    "tsa": 0.37,
+    "tsa": 0.57,
     "dmi": 0.24,
     "aao": 0.54,
     "trend": 2026.96
   },
   "defasagens_meses": {
     "oni": 2,
-    "tsa": 3,
+    "tsa": 2,
     "dmi": 7,
     "aao": 1
   },
@@ -21,22 +21,22 @@
       "inicio": "2027-03",
       "variaveis": {
         "precipitacao": {
-          "p_abaixo": 0.294,
-          "p_normal": 0.363,
-          "p_acima": 0.343,
-          "anomalia": 68.81,
+          "p_abaixo": 0.301,
+          "p_normal": 0.371,
+          "p_acima": 0.328,
+          "anomalia": 66.22,
           "climatologia": 274.3,
           "limiar_abaixo": -50.49,
           "limiar_acima": 66.24
         },
         "temperatura": {
-          "p_abaixo": 0.261,
-          "p_normal": 0.251,
-          "p_acima": 0.487,
-          "anomalia": 1.04,
+          "p_abaixo": 0.276,
+          "p_normal": 0.234,
+          "p_acima": 0.49,
+          "anomalia": 0.97,
           "climatologia": 20.6,
           "limiar_abaixo": -0.21,
-          "limiar_acima": 0.24
+          "limiar_acima": 0.25
         }
       }
     },
@@ -47,19 +47,19 @@
       "inicio": "2027-06",
       "variaveis": {
         "precipitacao": {
-          "p_abaixo": 0.404,
-          "p_normal": 0.342,
-          "p_acima": 0.253,
-          "anomalia": -32.17,
+          "p_abaixo": 0.429,
+          "p_normal": 0.339,
+          "p_acima": 0.233,
+          "anomalia": -42.07,
           "climatologia": 126.2,
           "limiar_abaixo": -26.38,
           "limiar_acima": 9.02
         },
         "temperatura": {
-          "p_abaixo": 0.244,
-          "p_normal": 0.245,
-          "p_acima": 0.511,
-          "anomalia": 0.56,
+          "p_abaixo": 0.236,
+          "p_normal": 0.244,
+          "p_acima": 0.52,
+          "anomalia": 0.57,
           "climatologia": 17.7,
           "limiar_abaixo": -0.37,
           "limiar_acima": 0.2
@@ -73,19 +73,19 @@
       "inicio": "2027-12",
       "variaveis": {
         "precipitacao": {
-          "p_abaixo": 0.239,
-          "p_normal": 0.373,
-          "p_acima": 0.388,
-          "anomalia": 32.89,
+          "p_abaixo": 0.238,
+          "p_normal": 0.358,
+          "p_acima": 0.404,
+          "anomalia": 55.3,
           "climatologia": 630.6,
           "limiar_abaixo": -26.49,
           "limiar_acima": 24.71
         },
         "temperatura": {
-          "p_abaixo": 0.231,
-          "p_normal": 0.352,
-          "p_acima": 0.417,
-          "anomalia": 0.52,
+          "p_abaixo": 0.225,
+          "p_normal": 0.398,
+          "p_acima": 0.377,
+          "anomalia": 0.43,
           "climatologia": 22.9,
           "limiar_abaixo": -0.44,
           "limiar_acima": 0.11
@@ -99,19 +99,19 @@
       "inicio": "2028-12",
       "variaveis": {
         "precipitacao": {
-          "p_abaixo": 0.582,
-          "p_normal": 0.22,
-          "p_acima": 0.198,
-          "anomalia": -125.4,
+          "p_abaixo": 0.566,
+          "p_normal": 0.241,
+          "p_acima": 0.193,
+          "anomalia": -132.67,
           "climatologia": 630.6,
           "limiar_abaixo": -31.29,
           "limiar_acima": 27.18
         },
         "temperatura": {
-          "p_abaixo": 0.333,
-          "p_normal": 0.427,
-          "p_acima": 0.24,
-          "anomalia": -0.03,
+          "p_abaixo": 0.33,
+          "p_normal": 0.445,
+          "p_acima": 0.226,
+          "anomalia": -0.13,
           "climatologia": 22.9,
           "limiar_abaixo": -0.47,
           "limiar_acima": 0.12

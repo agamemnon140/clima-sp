@@ -1,16 +1,16 @@
 [
   {
     "mes": "2026-12",
-    "gerado_em": "2026-12-05T17:36:12+00:00",
+    "gerado_em": "2026-12-19T14:47:33+00:00",
     "indices": {
       "oni": 2.47,
-      "tsa": 0.37,
+      "tsa": 0.57,
       "dmi": 0.24,
       "aao": 0.54
     },
     "defasagens_meses": {
       "oni": 2,
-      "tsa": 3,
+      "tsa": 2,
       "dmi": 7,
       "aao": 1
     },
@@ -18,19 +18,19 @@
     "resumo": {
       "estacao": "MAM 2027",
       "chuva": {
-        "p_abaixo": 0.317,
-        "p_normal": 0.209,
-        "p_acima": 0.474,
-        "anomalia": 30.88,
+        "p_abaixo": 0.318,
+        "p_normal": 0.216,
+        "p_acima": 0.466,
+        "anomalia": 31.97,
         "climatologia": 279.7,
         "limiar_abaixo": -24.0,
         "limiar_acima": 46.67
       },
       "temperatura": {
-        "p_abaixo": 0.246,
-        "p_normal": 0.289,
-        "p_acima": 0.465,
-        "anomalia": 0.68,
+        "p_abaixo": 0.258,
+        "p_normal": 0.298,
+        "p_acima": 0.444,
+        "anomalia": 0.63,
         "climatologia": 19.7,
         "limiar_abaixo": -0.22,
         "limiar_acima": 0.32

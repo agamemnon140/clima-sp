@@ -1,6 +1,6 @@
 {
   "local": "São Paulo",
-  "gerado_em": "2026-12-05T17:36:12+00:00",
+  "gerado_em": "2026-12-19T14:47:33+00:00",
   "periodo_treino": "1979-presente",
   "climatologia": "1991-2020",
   "fonte_alvo": "Open-Meteo Archive API (selecao automatica de modelos)",
@@ -10,7 +10,7 @@
   },
   "defasagens_indices_meses": {
     "oni": 2,
-    "tsa": 3,
+    "tsa": 2,
     "dmi": 7,
     "aao": 1
   },

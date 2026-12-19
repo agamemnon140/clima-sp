@@ -30,29 +30,29 @@
   {
     "var": "temperatura",
     "lead": 3,
-    "rpss": 0.0835,
-    "hit_rate": 0.4533,
+    "rpss": 0.0858,
+    "hit_rate": 0.4568,
     "n": 567
   },
   {
     "var": "temperatura",
     "lead": 6,
-    "rpss": 0.0502,
-    "hit_rate": 0.4,
+    "rpss": 0.0531,
+    "hit_rate": 0.4035,
     "n": 565
   },
   {
     "var": "temperatura",
     "lead": 12,
-    "rpss": 0.028,
-    "hit_rate": 0.4007,
+    "rpss": 0.0319,
+    "hit_rate": 0.4114,
     "n": 559
   },
   {
     "var": "temperatura",
     "lead": 24,
-    "rpss": 0.0691,
-    "hit_rate": 0.4388,
+    "rpss": 0.0776,
+    "hit_rate": 0.4351,
     "n": 547
   }
 ]
