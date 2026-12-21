@@ -2,13 +2,14 @@
 
 Os índices climáticos são baixados uma vez; depois cada local roda de ponta a ponta. A falha
 de um local não derruba os outros: o erro é registrado, os demais seguem e o processo termina
-com código 1 para a execução aparecer como falha. O que já foi baixado fica gravado, então a
+com código 1 para a execução aparecer como falha. O mesmo vale para a série diária que alimenta
+as abas Histórico e Mudança (src/fetch_diario.py), que não depende do modelo. O que já foi baixado fica gravado, então a
 execução seguinte continua de onde parou.
 """
 import sys
 import traceback
 
-from . import build_dataset, config, export_json, fetch_indices, fetch_target, hindcast
+from . import build_dataset, config, export_json, fetch_diario, fetch_indices, fetch_target, hindcast
 
 
 def rodar_local(local: config.Local) -> None:
@@ -29,14 +30,16 @@ def main() -> int:
     export_json.export_indices()
     print("== 2/2 alvo, validacao e previsao de cada local ==")
     falhas = []
+    etapas = [("serie diaria", fetch_diario.atualizar), ("modelo", rodar_local)]
     for local in config.LOCAIS:
-        try:
-            rodar_local(local)
-        except Exception:
-            traceback.print_exc()
-            # Anotação que o GitHub Actions destaca no resumo da execução.
-            print(f"::error::{local.nome}: pipeline nao concluiu (veja o log)")
-            falhas.append(local.nome)
+        for etapa, rodar in etapas:
+            try:
+                rodar(local)
+            except Exception:
+                traceback.print_exc()
+                # Anotação que o GitHub Actions destaca no resumo da execução.
+                print(f"::error::{local.nome}: {etapa} nao concluiu (veja o log)")
+                falhas.append(f"{local.nome} ({etapa})")
     if falhas:
         print(f"pipeline terminou com falha em: {', '.join(falhas)}")
         return 1

@@ -15,7 +15,7 @@ class Local:
     O local original (São Paulo) mantém os arquivos na raiz de cada pasta de dados; os
     demais ficam numa subpasta com o próprio slug. Os índices climáticos são os mesmos
     para todos e continuam na raiz. Os mesmos pontos estão em LOCAIS, em
-    docs/js/weather-api.mjs: ao mexer aqui, mexa lá.
+    docs/js/locais.mjs: ao mexer aqui, mexa lá.
     """
     slug: str
     nome: str
