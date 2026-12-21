@@ -1,4 +1,6 @@
 import { addDays, normalizeDaily, todayIn } from './weather-data.mjs';
+import { mergeGap, planGaps, unpackDaily } from './history-plan.mjs';
+import { LOCAIS, mesmoPonto } from './locais.mjs';
 
 export { SAO_PAULO } from './locais.mjs';
 const VARIABLES = 'temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration';
@@ -16,19 +18,33 @@ function openCache() {
   });
   return database;
 }
-async function cache(key, value) {
-  if (value) memory.set(key, value);
-  else if (memory.has(key)) return memory.get(key);
-  const db = await openCache();
-  if (!db) return null;
+// Lê ou grava vários anos numa transação só: "Todos" são 87 registros.
+async function readYears(keys) {
+  const found = new Map(keys.filter(key => memory.has(key)).map(key => [key, memory.get(key)]));
+  const wanted = keys.filter(key => !found.has(key));
+  const db = wanted.length ? await openCache() : null;
+  if (!db) return found;
   return new Promise(resolve => {
     try {
-      const transaction = db.transaction('years', value ? 'readwrite' : 'readonly');
-      const store = transaction.objectStore('years');
-      const request = value ? store.put(value, key) : store.get(key);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = transaction.onabort = () => resolve(null);
-    } catch { resolve(null); }
+      const transaction = db.transaction('years', 'readonly');
+      for (const key of wanted) {
+        const request = transaction.objectStore('years').get(key);
+        request.onsuccess = () => { if (request.result) { found.set(key, request.result); memory.set(key, request.result); } };
+      }
+      transaction.oncomplete = transaction.onerror = transaction.onabort = () => resolve(found);
+    } catch { resolve(found); }
+  });
+}
+async function writeYears(entries) {
+  for (const [key, value] of entries) memory.set(key, value);
+  const db = await openCache();
+  if (!db) return;
+  await new Promise(resolve => {
+    try {
+      const transaction = db.transaction('years', 'readwrite');
+      for (const [key, value] of entries) transaction.objectStore('years').put(value, key);
+      transaction.oncomplete = transaction.onerror = transaction.onabort = () => resolve();
+    } catch { resolve(); }
   });
 }
 export async function getJSON(url, signal) {
@@ -39,7 +55,7 @@ export async function getJSON(url, signal) {
   const timeout = setTimeout(() => controller.abort(new Error('A consulta demorou demais. Tente novamente.')), 45000);
   try {
     const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error(response.status === 429 ? 'A fonte está recebendo muitas consultas. Aguarde um pouco e tente novamente.' : `Não foi possível consultar a fonte (HTTP ${response.status}).`);
+    if (!response.ok) throw Object.assign(new Error(response.status === 429 ? 'A fonte está recebendo muitas consultas. Aguarde um pouco e tente novamente.' : `Não foi possível consultar a fonte (HTTP ${response.status}).`), { status: response.status });
     return await response.json();
   } finally {
     clearTimeout(timeout);
@@ -68,41 +84,87 @@ export async function forecast(location, signal) {
   const result = await getJSON(`https://api.open-meteo.com/v1/forecast?${query}`, signal);
   return { rows: normalizeDaily(result.daily), timezone: result.timezone };
 }
-export async function history(location, start, end, signal, progress = () => {}) {
+// Séries diárias prontas dos pontos modelados: um arquivo com os anos fechados e outro com os abertos.
+const published = new Map();
+function publishedSeries(location) {
+  const point = LOCAIS.find(item => mesmoPonto(item.local, location));
+  if (!point || point.local.timezone !== location.timezone) return null;
+  if (!published.has(point.slug)) {
+    const load = async () => new Map((await Promise.all(['fechado', 'recente'].map(name => getJSON(`${point.dados}/diario/${name}.json`))))
+      .flatMap(file => [...unpackDaily(file)]));
+    published.set(point.slug, load().catch(error => { published.delete(point.slug); throw error; }));
+  }
+  return published.get(point.slug);
+}
+function pause(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const abort = () => { clearTimeout(timer); reject(signal.reason); };
+    const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, ms);
+    signal?.addEventListener('abort', abort, { once: true });
+  });
+}
+// Consultas longas batem no teto por minuto da fonte: espera e continua, sem perder o que já veio.
+const RATE_PAUSE = 61000;
+async function archiveBlock(location, gap, signal, progress) {
+  const query = params(location);
+  query.set('models', 'era5');
+  query.set('start_date', gap.start);
+  query.set('end_date', gap.end);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return normalizeDaily((await getJSON(`https://archive-api.open-meteo.com/v1/archive?${query}`, signal)).daily);
+    } catch (error) {
+      if (error.status !== 429 || attempt === 4) throw error;
+      progress('A fonte limita consultas longas por minuto. Continuo sozinho em um minuto; o que já veio está guardado.');
+      await pause(RATE_PAUSE, signal);
+    }
+  }
+}
+// Devolve { rows, failure }. O que está no aparelho (ou publicado com o site) nunca é pedido de novo:
+// só os dias que faltam vão à rede. onLocal recebe as linhas já disponíveis enquanto eles não chegam,
+// e failure traz o erro quando a busca dos dias novos falha mas há histórico para mostrar.
+export async function history(location, start, end, signal, { progress = () => {}, onLocal = () => {} } = {}) {
   const latest = addDays(todayIn(location.timezone), -5);
   const cappedEnd = end < latest ? end : latest;
-  if (start > cappedEnd) return [];
+  if (start > cappedEnd) return { rows: [], failure: null };
   const first = Number(start.slice(0, 4));
   const last = Number(cappedEnd.slice(0, 4));
   const prefix = `era5v2:${location.latitude}:${location.longitude}:${location.timezone}:`;
-  const years = new Map();
-  const missing = [];
-  for (let year = first; year <= last; year++) {
+  const years = Array.from({ length: last - first + 1 }, (_, i) => first + i);
+  const saved = await readYears(years.map(year => prefix + year));
+  if (signal?.aborted) throw signal.reason;
+  const records = new Map(years.filter(year => saved.has(prefix + year)).map(year => [year, saved.get(prefix + year)]));
+  if (records.size < years.length) {
+    try {
+      const series = await publishedSeries(location);
+      if (series) {
+        // Guarda a série inteira de uma vez: as próximas consultas, de qualquer período, já partem dela.
+        const known = await readYears([...series.keys()].map(year => prefix + year));
+        await writeYears([...series].filter(([year]) => !known.has(prefix + year)).map(([year, record]) => [prefix + year, record]));
+        for (const year of years) if (!records.has(year) && series.has(year)) records.set(year, series.get(year));
+      }
+    } catch { /* Sem a série publicada, a consulta à fonte cobre o que falta. */ }
     if (signal?.aborted) throw signal.reason;
-    const saved = await cache(prefix + year);
-    const ttl = year >= Number(latest.slice(0, 4)) - 1 ? 6 * 3600000 : 30 * 86400000;
-    if (saved && Date.now() - saved.savedAt < ttl) years.set(year, saved.rows);
-    else missing.push(year);
   }
-  // Requisições sequenciais em blocos contíguos de até dez anos.
-  for (let i = 0; i < missing.length;) {
-    const from = missing[i];
-    let to = from;
-    i++;
-    while (i < missing.length && missing[i] === to + 1 && missing[i] - from < 10) to = missing[i++];
-    progress(`Consultando ${from}${to === from ? '' : `–${to}`}…`);
-    const query = params(location);
-    query.set('models', 'era5');
-    query.set('start_date', `${from}-01-01`);
-    query.set('end_date', `${to}-12-31` < latest ? `${to}-12-31` : latest);
-    const result = normalizeDaily((await getJSON(`https://archive-api.open-meteo.com/v1/archive?${query}`, signal)).daily);
-    for (let year = from; year <= to; year++) {
-      const rows = result.filter(row => Number(row.date.slice(0, 4)) === year);
-      years.set(year, rows);
-      await cache(prefix + year, { rows, savedAt: Date.now() });
+  const rows = () => [...records.keys()].sort((a, b) => a - b).flatMap(year => records.get(year).rows)
+    .filter(row => row.date >= start && row.date <= cappedEnd);
+  // Só o ano corrente pode faltar: aí já há o que mostrar.
+  const usable = () => records.size > 0 && years.slice(0, -1).every(year => records.has(year));
+  const gaps = planGaps(records, first, last, latest);
+  if (gaps.length && usable()) onLocal(rows());
+  try {
+    for (const gap of gaps) {
+      const [from, to] = [gap.start.slice(0, 4), gap.end.slice(0, 4)];
+      progress(`Consultando ${from}${to === from ? '' : `–${to}`}…`);
+      const fresh = await archiveBlock(location, gap, signal, progress);
+      const changed = mergeGap(records, gap, fresh);
+      await writeYears(changed.map(year => [prefix + year, records.get(year)]));
     }
+  } catch (error) {
+    if (signal?.aborted || !usable()) throw error;
+    return { rows: rows(), failure: error };
   }
-  return [...years.values()].flat().filter(row => row.date >= start && row.date <= cappedEnd).sort((a, b) => a.date.localeCompare(b.date));
+  return { rows: rows(), failure: null };
 }
 export async function searchCities(name, signal) {
   const query = new URLSearchParams({ name, count: '6', language: 'pt', format: 'json' });

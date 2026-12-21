@@ -12,20 +12,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Clima">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script defer src="js/app.js?v=9"></script>
-  <script type="module" src="js/explorer.mjs?v=9"></script>
+  <script defer src="js/app.js?v=10"></script>
+  <script type="module" src="js/explorer.mjs?v=10"></script>
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
 <header class="app-header">
   <div class="brand"><img src="logo.svg" alt="" width="44" height="44"><div><h1>Clima</h1><p>O tempo, com perspectiva.</p></div></div>
-  <p class="header-caption">Previsão · Histórico · Tendências</p>
+  <p class="header-caption">Previsão · Histórico · Mudança · Tendências</p>
 </header>
 <nav class="app-nav" aria-label="Navegação principal">
   <a href="#previsao" data-tab="previsao" aria-current="page"><span aria-hidden="true">☀</span>Previsão</a>
   <a href="#historico" data-tab="historico"><span aria-hidden="true">▦</span>Histórico</a>
+  <a href="#mudanca" data-tab="mudanca"><span aria-hidden="true">Δ</span>Mudança</a>
   <a href="#tendencias" data-tab="tendencias"><span aria-hidden="true">↗</span>Tendências</a>
   <a href="#sobre" data-tab="sobre"><span aria-hidden="true">ⓘ</span>Sobre</a>
 </nav>
@@ -88,7 +89,36 @@
         <div class="table-scroll matrix-scroll" role="region" aria-label="Matriz do histórico, deslize para ver todas as colunas" tabindex="0"><table id="history-matrix" class="heatmap" aria-labelledby="matrix-caption" aria-describedby="matrix-legend"></table></div>
         <div id="matrix-legend" class="matrix-legend"></div>
       </div>
-      <details><summary>Fonte, cobertura e cálculo</summary><p>Histórico ERA5 via <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo</a>: reanálise em grade, não medição de uma estação. Publicação com cerca de cinco dias de atraso; dados recentes podem ser revisados. O dia segue o fuso da localização.</p><p>Chuva: soma dos dias. Temperatura média: média das médias diárias disponíveis. Máxima e mínima: extremos absolutos do período. Horas de sol: média diária da duração de sol do ERA5, derivada da radiação (limiar de 120 W/m²), não de um heliógrafo. Falhas aparecem como “–” (sem dados), nunca como zero.</p><p>Semanas vão de segunda a domingo e, em Ano × Semana, pertencem ao ano da sua quinta-feira (padrão ISO). As cores usam apenas os valores visíveis na matriz; o máximo e o mínimo recebem contorno. Passe o mouse ou toque para ver o valor completo e a cobertura de dias.</p><p>Contar dias: em vez do valor do período, cada célula mostra em quantos dias o valor diário da variável ficou igual ou acima (≥) ou igual ou abaixo (≤) do limite escolhido. A coluna Total soma a linha, e o resumo acima da matriz soma o período inteiro. Dias sem dados não entram na conta. Nas leituras por dia, a célula mantém o valor do dia e ganha cor quando atende ao critério.</p><p>Consultas ficam em cache neste dispositivo. A primeira consulta de um intervalo longo pode demorar; intervalos de vários anos ficam melhores em Ano × Mês ou Ano × Semana.</p></details>
+      <details><summary>Fonte, cobertura e cálculo</summary><p>Histórico ERA5 via <a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noopener">Open-Meteo</a>: reanálise em grade, não medição de uma estação. Publicação com cerca de cinco dias de atraso; dados recentes podem ser revisados. O dia segue o fuso da localização.</p><p>Chuva: soma dos dias. Temperatura média: média das médias diárias disponíveis. Máxima e mínima: extremos absolutos do período. Horas de sol: média diária da duração de sol do ERA5, derivada da radiação (limiar de 120 W/m²), não de um heliógrafo. Falhas aparecem como “–” (sem dados), nunca como zero.</p><p>Semanas vão de segunda a domingo e, em Ano × Semana, pertencem ao ano da sua quinta-feira (padrão ISO). As cores usam apenas os valores visíveis na matriz; o máximo e o mínimo recebem contorno. Passe o mouse ou toque para ver o valor completo e a cobertura de dias.</p><p>Contar dias: em vez do valor do período, cada célula mostra em quantos dias o valor diário da variável ficou igual ou acima (≥) ou igual ou abaixo (≤) do limite escolhido. A coluna Total soma a linha, e o resumo acima da matriz soma o período inteiro. Dias sem dados não entram na conta. Nas leituras por dia, a célula mantém o valor do dia e ganha cor quando atende ao critério.</p><p>São Paulo e Valinhos já vêm com a série desde 1940 pronta; nas outras cidades, ela é baixada na primeira consulta. O que chega fica guardado neste aparelho e não é pedido de novo: depois disso, o app busca só os dias novos e confere os últimos quatro meses, que o ERA5 publica primeiro em versão preliminar. Intervalos de vários anos ficam melhores em Ano × Mês ou Ano × Semana.</p></details>
+    </section>
+  </div>
+
+  <div id="mudanca" class="tab-panel" hidden aria-labelledby="change-title">
+    <section>
+      <span class="eyebrow">Longo prazo, mês a mês</span><h2 id="change-title" tabindex="-1">O clima está mudando?</h2>
+      <form id="change-form" class="filter-card">
+        <fieldset><legend id="change-month-label">Mês</legend><div class="month-row"><button id="change-prev" type="button" aria-label="Mês anterior">‹</button><select id="change-month" aria-labelledby="change-month-label"></select><button id="change-next" type="button" aria-label="Próximo mês">›</button></div></fieldset>
+        <fieldset><legend>Variável</legend><div class="segmented segmented-five" id="change-metrics"><button type="button" data-change-metric="mean" aria-pressed="true">Média</button><button type="button" data-change-metric="min" aria-pressed="false">Mínima</button><button type="button" data-change-metric="max" aria-pressed="false">Máxima</button><button type="button" data-change-metric="precip" aria-pressed="false">Chuva</button><button type="button" data-change-metric="sun" aria-pressed="false">Sol</button></div></fieldset>
+      </form>
+      <p id="change-status" role="status"></p><button id="change-retry" type="button" hidden>Tentar novamente</button>
+      <div id="change-content" hidden>
+        <p id="change-verdict" class="change-verdict"></p>
+        <div id="change-cards" class="metrics change-cards"></div>
+        <div class="chart-card">
+          <h3 id="change-chart-title"></h3>
+          <fieldset><legend>Média móvel</legend><div class="segmented" id="change-windows"><button type="button" data-change-window="5" aria-pressed="false">5 anos</button><button type="button" data-change-window="10" aria-pressed="true">10 anos</button><button type="button" data-change-window="20" aria-pressed="false">20 anos</button><button type="button" data-change-window="30" aria-pressed="false">30 anos</button></div></fieldset>
+          <p class="change-key"><span><i data-change-key class="key-line"></i><span id="change-key-line">média móvel</span></span><span><i class="key-dot"></i>cada ano</span><span><i class="key-ref"></i>média 1961–1990</span><span id="change-key-band"><i class="key-band"></i>oscilação por acaso</span></p>
+          <div class="chart-frame"><canvas id="change-chart" role="img"></canvas></div>
+          <p id="change-selection" class="selection" aria-live="polite"></p>
+        </div>
+        <p class="chart-hint">Se o clima não tivesse mudado, a linha ficaria dentro da faixa cinza em 95% do tempo. Quando ela sai e não volta, há mudança. Toque no gráfico para ver cada ano.</p>
+        <h3>Todos os meses de uma vez</h3>
+        <p id="change-map-caption" class="matrix-caption"></p>
+        <div class="table-scroll"><table id="change-map" class="heatmap heatmap-fit" aria-labelledby="change-map-caption"></table></div>
+        <div class="matrix-legend"><span id="change-map-min"></span><span id="change-map-scale" class="legend-bar"></span><span id="change-map-max"></span><span><i class="signal signal-claro"></i> mudança clara</span><span><i class="signal signal-recente"></i> clara só desde 1979</span><span><i class="signal signal-indicio"></i> indício</span></div>
+        <p class="chart-hint">Toque em um mês para vê-lo no gráfico.</p>
+      </div>
+      <details><summary>Como a conta é feita</summary><p><strong>Média móvel:</strong> cada ponto da linha é a média do mês escolhido nos últimos N anos, até aquele ano. Janela curta reage mais rápido, mas oscila mais; a faixa cinza alarga junto. Só entram meses completos, então o mês corrente aparece quando termina.</p><p><strong>Faixa do acaso:</strong> até onde a média de N anos iria, em 95% das vezes, se o clima ainda fosse o de 1961–1990, dado o sobe e desce daquele período. É a referência que a Organização Meteorológica Mundial mantém para medir mudança de longo prazo.</p><p><strong>Veredito:</strong> teste de Mann–Kendall sobre os valores de cada ano, não sobre a média móvel. “Mudança clara” exige três coisas: menos de 1% de chance de a série inteira ser acaso, a mesma direção desde 1979 e a média dos últimos dez anos fora da faixa. “Clara só desde 1979” passa no teste apenas no período com satélites; “indício” tem chance de acaso abaixo de 5%, mas não fecha as três. O veredito não muda com a janela escolhida. O ritmo por década é a inclinação de Theil–Sen, pouco sensível a anos extremos. Com 13 linhas por variável, um indício isolado pode ser coincidência.</p><p><strong>Mínima e máxima</strong> são a média das mínimas e das máximas de cada dia do mês, diferente do Histórico, que mostra o extremo.</p><p><strong>Cautela:</strong> o ERA5 é uma reconstrução em grade, não uma estação. Antes de 1979 não havia satélites e as observações no Brasil eram poucas; por isso o ritmo desde 1979 aparece à parte. Quando os dois concordam, a conclusão é mais firme. A chuva é a variável menos confiável. A reanálise também não enxerga bem a ilha de calor da cidade.</p></details>
     </section>
   </div>
 
@@ -141,6 +171,7 @@
   </section>
   <section>
     <h2>🔥 Aquecimento de longo prazo</h2>
+    <p class="chart-hint">Esta é a série que alimenta o modelo sazonal. Ela emenda fontes diferentes ao longo dos anos (as emendas aparecem a partir de 1950 e em 2017) e por isso mostra menos aquecimento do que houve. Para medir a mudança do clima, use a aba <a href="#mudanca">Mudança</a>, feita só com ERA5.</p>
     <p id="aquecimento-texto"></p>
     <div class="grafico grafico-grande"><canvas id="grafico-anual"></canvas></div>
   </section>
@@ -165,7 +196,7 @@
   </div>
   <div id="sobre" class="tab-panel" hidden aria-labelledby="about-title">
     <h2 id="about-title" tabindex="-1">Sobre os dados</h2>
-    <p>Previsão mostra o futuro próximo. Histórico consulta a reanálise ERA5. Tendências reúne as projeções do modelo sazonal, ajustado separadamente para São Paulo e para Valinhos, com sua incerteza.</p>
+    <p>Previsão mostra o futuro próximo. Histórico consulta a reanálise ERA5. Mudança mede, na mesma série, como cada mês se deslocou desde 1940. Tendências reúne as projeções do modelo sazonal, ajustado separadamente para São Paulo e para Valinhos, com sua incerteza.</p>
     <p id="about-scope" class="scope-note">Os painéis do modelo abaixo se referem a São Paulo.</p>
       <section>
     <h2>⚖️ O que move a previsão</h2>

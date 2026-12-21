@@ -3,6 +3,7 @@ import { forecast, history, resolveLocation, searchCities } from './weather-api.
 import { clearCharts, dailyGroups, dateLabel, format, rangeLabel, renderCharts, summaryCards } from './weather-charts.mjs';
 import { buildMatrix, cellStyle, COUNT_DEFAULTS, COUNT_LIMITS, COUNT_OPS, DEFAULT_PERIOD, gradientCSS, LAYOUTS, LAYOUT_FROM_GROUP, METRICS, PERIODS, periodRange, SCALES, interpolate, luminance, validCount } from './matrix.mjs';
 import { LOCAIS, mesmoPonto, modeloPara, SAO_PAULO } from './locais.mjs';
+import { criarMudanca } from './mudanca-view.mjs';
 
 const $ = id => document.getElementById(id);
 function read(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
@@ -48,6 +49,7 @@ let searchController;
 let geoRequest = 0;
 
 function locationLabel(value) { return [...new Set([value.name, value.region, value.country].filter(Boolean))].join(', '); }
+const change = criarMudanca({ location: () => location, label: locationLabel, read, save });
 // Tendências e Sobre (app.js) mostram o ponto modelado da cidade: ela própria ou o mais próximo.
 function announceModel() {
   const model = modeloPara(location);
@@ -66,7 +68,7 @@ function updateLocationLabel() {
 }
 function navigate() {
   const requested = window.location.hash.slice(1);
-  const tab = ['previsao', 'historico', 'tendencias', 'sobre'].includes(requested) ? requested : requested === 'skill' ? 'sobre' : 'previsao';
+  const tab = ['previsao', 'historico', 'mudanca', 'tendencias', 'sobre'].includes(requested) ? requested : requested === 'skill' ? 'sobre' : 'previsao';
   if (activeTab) positions.set(activeTab, window.scrollY);
   document.querySelectorAll('.tab-panel').forEach(panel => { panel.hidden = panel.id !== tab; });
   document.querySelectorAll('[data-tab]').forEach(link => {
@@ -76,6 +78,7 @@ function navigate() {
   const previous = activeTab;
   activeTab = tab;
   if (tab === 'historico' && !historyLoaded) loadHistory();
+  if (tab === 'mudanca') change.open();
   requestAnimationFrame(() => {
     if (globalThis.Chart) Object.values(Chart.instances).forEach(chart => chart.resize());
     if (previous && previous !== tab) $(tab).querySelector('h2')?.focus({ preventScroll: true });
@@ -93,7 +96,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     $('conteudo').focus({ preventScroll: true });
     $('conteudo').scrollIntoView({ block: 'start' });
-  } else if (['#previsao', '#historico', '#tendencias', '#sobre', '#skill'].includes(fragment)) {
+  } else if (['#previsao', '#historico', '#mudanca', '#tendencias', '#sobre', '#skill'].includes(fragment)) {
     // Evita o salto automático da âncora antes de salvar a posição da aba anterior.
     event.preventDefault();
     if (window.location.hash !== fragment) window.history.pushState(null, '', fragment);
@@ -135,6 +138,7 @@ async function loadForecast() {
       clampToToday();
       historyLoaded = false;
       if (activeTab === 'historico') loadHistory();
+      change.reset(activeTab === 'mudanca');
     }
     const rows = dailyGroups(result.rows);
     if (!rows.length) throw new Error('A fonte não retornou dias de previsão.');
@@ -197,18 +201,33 @@ async function loadHistory() {
       clampToToday();
       syncFilters();
     }
-    const rows = await history(location, filters.start, filters.end, controller.signal,
-      text => { if (!controller.signal.aborted) $('history-status').textContent = text; });
+    let shown = false;
+    const show = rows => {
+      historyRows = rows;
+      const scroller = document.querySelector('.matrix-scroll');
+      const { scrollLeft, scrollTop } = scroller;
+      renderMatrix();
+      $('history-content').hidden = false;
+      if (shown) Object.assign(scroller, { scrollLeft, scrollTop }); // Dias novos chegando não mexem na leitura.
+      shown = true;
+    };
+    const { rows, failure } = await history(location, filters.start, filters.end, controller.signal, {
+      progress: text => { if (!controller.signal.aborted && !shown) $('history-status').textContent = text; },
+      onLocal: saved => {
+        if (controller.signal.aborted) return;
+        show(saved);
+        $('history-status').textContent = `ERA5 · ${locationLabel(location)} · Buscando só os dias novos…`;
+      },
+    });
     if (controller.signal.aborted) return;
-    historyRows = rows;
     const validRows = rows.filter(row => FIELDS.some(key => Number.isFinite(row[key])));
     const last = validRows.at(-1)?.date;
     const summary = summarize(rows, datesBetween(filters.start, filters.end).length);
+    show(rows);
     $('history-status').textContent = last
-      ? `ERA5 · ${locationLabel(location)} · Último dia com dados na consulta: ${dateLabel(last)}.${summary.partial ? ' Intervalo parcial: há dias ainda indisponíveis ou sem dados.' : ''}`
+      ? `ERA5 · ${locationLabel(location)} · Último dia com dados na consulta: ${dateLabel(last)}.${failure ? ` Não consegui buscar os dias mais novos agora: ${failure.message}` : summary.partial ? ' Intervalo parcial: há dias ainda indisponíveis ou sem dados.' : ''}`
       : 'Sem dados disponíveis neste intervalo. O ERA5 costuma ter cerca de cinco dias de atraso. Escolha datas anteriores.';
-    renderMatrix();
-    $('history-content').hidden = false;
+    $('history-retry').hidden = !failure;
   } catch (error) {
     if (controller.signal.aborted) return;
     historyLoaded = false;
@@ -402,6 +421,7 @@ function chooseLocation(value) {
   $('location-dialog').close();
   loadForecast();
   if (activeTab === 'historico') loadHistory();
+  change.reset(activeTab === 'mudanca');
 }
 for (const item of LOCAIS) {
   const button = document.createElement('button');

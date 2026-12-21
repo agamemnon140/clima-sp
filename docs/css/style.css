@@ -239,6 +239,40 @@ legend { font-weight: 600; padding: 0; margin-bottom: .5rem; }
 .legend-hit, .legend-miss { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.2em; border-radius: 3px; margin-right: .3em; }
 .legend-miss { background: #fff; border: 1px solid #c6d4e0; }
 #custom-range .period-navigation { margin: .5rem 0 .9rem; }
+/* Mudança: média móvel de um mês e mapa mês × década. */
+.segmented-five { grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.6rem), 1fr)); }
+.segmented-five button { font-size: .85rem; padding: .5rem 0; }
+#change-form fieldset:last-child, .chart-card fieldset { margin-bottom: .5rem; }
+.month-row { display: flex; gap: .5rem; }
+.month-row select { flex: 1; font-weight: 600; text-align: center; text-align-last: center; }
+.month-row button { flex: 0 0 3.25rem; font-size: 1.5rem; line-height: 1; padding: 0; }
+.change-verdict { margin: 1rem 0; padding: .9rem 1rem; border-radius: 12px; background: #e8f0f7; border-left: 5px solid #8a9aa8; font-variant-numeric: tabular-nums; }
+.change-verdict[data-sinal="claro"] { border-left-color: #123c63; }
+.change-verdict[data-sinal="recente"] { border-left-color: #1c5d99; }
+.change-verdict[data-sinal="indicio"] { border-left-color: #6f9cc4; }
+.change-verdict strong { display: block; font-size: 1.3rem; line-height: 1.3; color: #123c63; margin-bottom: .35rem; }
+.change-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.change-cards .metric small { color: #4c5e6e; }
+.change-key { display: flex; flex-wrap: wrap; gap: .3rem 1rem; margin: 0 0 .5rem; padding: 0 .35rem; font-size: .9rem; color: #4c5e6e; }
+.change-key > span { display: inline-flex; align-items: center; gap: .4rem; }
+.change-key i { flex: none; display: inline-block; }
+.key-line { width: 1.4rem; height: 3px; border-radius: 2px; background: var(--cor, #b34528); }
+.key-dot { width: 7px; height: 7px; border-radius: 50%; background: #8a9aa8; }
+.key-ref { width: 1.4rem; border-top: 2px dashed #4c5e6e; }
+.key-band { width: 1.4rem; height: .8rem; border-radius: 2px; background: rgba(90, 101, 114, .22); }
+/* As nove décadas cabem num iPhone sem rolar; com texto ampliado, a tabela rola na própria área. */
+.table-scroll .heatmap-fit { width: 100%; min-width: 20.5rem; table-layout: fixed; border-spacing: 1px; }
+.heatmap-fit th, .heatmap-fit td { min-width: 0; font-size: .82rem; }
+.heatmap-fit thead th { padding: 0; font-size: .76rem; }
+.heatmap-fit thead th:first-child { width: 3.1rem; }
+.heatmap-fit tbody th { min-width: 0; padding: 0 .1rem 0 .2rem; font-size: .92rem; }
+.heatmap-fit .row-open { justify-content: space-between; gap: .2rem; }
+.heatmap-fit .row-open[aria-pressed="true"] { background: #1c5d99; color: #fff; padding: 0 .3rem; }
+.heatmap-fit .year-row th, .heatmap-fit .year-row td { border-top: 2px solid #123c63; }
+.signal { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; flex: none; }
+.signal-claro { background: currentColor; }
+.signal-recente { border: 2px solid currentColor; background: linear-gradient(90deg, transparent 50%, currentColor 50%); }
+.signal-indicio { border: 2px solid currentColor; }
 th, td { font-size: 1rem; }
 caption { text-align: left; padding: .5rem 0; color: #4c5e6e; }
 summary { min-height: 44px; padding: .5rem 0; font-size: 1rem; }
@@ -268,13 +302,16 @@ footer { font-size: .95rem; }
 .panel-error { padding: .75rem; background: #fff0d6; color: #70400e; border-radius: 8px; }
 @media (max-width: 700px) {
   .header-caption { display: none; }
-  .app-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; border-top: 1px solid #c6d4e0; border-bottom: 0; padding: .35rem max(.4rem, env(safe-area-inset-right)) calc(.35rem + env(safe-area-inset-bottom)) max(.4rem, env(safe-area-inset-left)); }
-  .app-nav a { flex-direction: column; gap: 0; min-width: 0; padding: .35rem .05rem; font-size: .85rem; overflow-wrap: anywhere; line-height: 1.4; }
+  .app-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .2rem; border-top: 1px solid #c6d4e0; border-bottom: 0; padding: .35rem max(.4rem, env(safe-area-inset-right)) calc(.35rem + env(safe-area-inset-bottom)) max(.4rem, env(safe-area-inset-left)); }
+  .app-nav a { flex-direction: column; gap: 0; min-width: 0; padding: .35rem 0; font-size: .8rem; overflow-wrap: anywhere; line-height: 1.4; }
   .app-nav a span { font-size: 1.3rem; }
   body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   html { scroll-padding-bottom: 7rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
   .metric { padding: .75rem; }
+  .change-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; }
+  .change-cards .metric { padding: .6rem .5rem; }
+  .change-cards .metric strong { font-size: 1.15rem; }
   .metric strong { font-size: 1.55rem; }
   .period-list { grid-template-columns: minmax(0, 1fr); }
   .chart-card { padding: .8rem .5rem; }
@@ -293,12 +330,14 @@ footer { font-size: .95rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 @media (max-width: 360px) {
-  .app-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-nav a { flex-direction: row; gap: .25rem; }
-  body { padding-bottom: calc(8rem + env(safe-area-inset-bottom)); }
-  .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
+  .app-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
+  .metrics, .change-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr)); }
   .period-card dl { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr)); }
   .dialog-header, .search-row, .favorite-row { flex-wrap: wrap; }
   .threshold-field { flex-basis: 100%; order: -1; }
   .threshold-row button { flex: 1 1 44px; }
+  .month-row { flex-wrap: wrap; }
+  .month-row select { flex-basis: 100%; order: -1; }
+  .month-row button { flex: 1 1 44px; }
 }

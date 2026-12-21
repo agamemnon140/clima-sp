@@ -17,8 +17,9 @@ const NOMES_VAR = {
   temperatura: { titulo: "🌡️ Temperatura média", unidade: "°C" },
 };
 
+// "no-cache" pergunta ao servidor se mudou e reaproveita o que está no aparelho quando não mudou.
 async function carregar(nome, pasta = "data") {
-  const resp = await fetch(`${pasta}/${nome}.json`, { cache: "no-store" });
+  const resp = await fetch(`${pasta}/${nome}.json`, { cache: "no-cache" });
   if (!resp.ok) throw new Error(`falha ao carregar ${nome}.json`);
   return resp.json();
 }

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { addDays, datesBetween } from '../../docs/js/weather-data.mjs';
 
 const chartCode = await readFile('node_modules/chart.js/dist/chart.umd.js', 'utf8');
-async function mockWeather(page, { archiveFail = false, seasonalFail = false, forecastFail = false, valinhosFail = false, geoTimezone = 'America/Sao_Paulo' } = {}) {
+async function mockWeather(page, { archiveFail = false, seasonalFail = false, forecastFail = false, valinhosFail = false, published = null, geoTimezone = 'America/Sao_Paulo' } = {}) {
   await page.clock.setFixedTime(new Date('2026-09-23T15:00:00Z'));
   await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'text/javascript', body: chartCode }));
   await page.route('https://geocoding-api.open-meteo.com/**', route => route.fulfill({ json: { results: [{ name: 'Campinas', admin1: 'São Paulo', country: 'Brasil', latitude: -22.9, longitude: -47.06, timezone: 'America/Sao_Paulo' }] } }));
@@ -21,6 +21,11 @@ async function mockWeather(page, { archiveFail = false, seasonalFail = false, fo
       temperature_2m_mean: time.map(date => old(date) ? 10 : 20), temperature_2m_max: time.map(() => 30),
       temperature_2m_min: time.map(() => 5), precipitation_sum: time.map(date => old(date) ? 2 : Number(date.slice(8, 10))),
       sunshine_duration: time.map(date => old(date) ? 18000 : 28800) } } });
+  });
+  // Série diária publicada com o site: fora dos testes que tratam dela, o app consulta só a fonte simulada.
+  await page.route('**/diario/*.json', route => {
+    const file = published?.[new URL(route.request().url()).pathname.split('/').pop().replace('.json', '')];
+    return file ? route.fulfill({ json: file }) : route.fulfill({ status: 404, body: 'not found' });
   });
   if (seasonalFail) await page.route('**/data/mensal.json', route => route.fulfill({ status: 503, body: 'unavailable' }));
   // Modelo de Valinhos: os JSONs de São Paulo com marcas próprias, para os testes não dependerem
@@ -364,7 +369,7 @@ test('iPhone estreito e texto ampliado preservam leitura e não transbordam', as
   await page.screenshot({ path: testInfo.outputPath('iphone-contagem.png'), fullPage: true });
   await page.setViewportSize({ width: 320, height: 720 });
   await page.addStyleTag({ content: 'html { font-size: 200%; }' });
-  for (const tab of ['historico', 'previsao', 'tendencias', 'sobre']) {
+  for (const tab of ['historico', 'previsao', 'mudanca', 'tendencias', 'sobre']) {
     await page.locator(`[data-tab="${tab}"]`).click(); await noOverflow(page);
   }
   await page.locator('[data-tab="historico"]').click(); await page.locator('#change-location').click();
@@ -423,4 +428,81 @@ test('histórico resolve o fuso da geolocalização mesmo com previsão indispon
   await expect(page.locator('#history-status')).toContainText('19/09/2026');
   await page.locator('[data-tab="previsao"]').click();
   await expect(page.locator('#forecast-status')).toContainText('HTTP 503');
+});
+
+// Série publicada de teste: aquece 0,03 °C por ano, com dois anos frios e dois quentes se alternando; chuva sem tendência.
+function publishedDaily(end = '2026-09-10') {
+  const build = (from, to) => {
+    const dates = datesBetween(from, to);
+    const mean = dates.map(date => { const year = Number(date.slice(0, 4)); return Math.round(10 * (18 + 0.03 * (year - 1940) + (year % 4 < 2 ? 0.5 : -0.5))); });
+    return { inicio: from, fim: to, gerado_em: '2026-09-15T14:00:00Z', mean, max: mean.map(v => v + 60), min: mean.map(v => v - 60),
+      precip: dates.map(date => Number(date.slice(0, 4)) % 4 < 2 ? 30 : 40), sun: dates.map(() => 600) };
+  };
+  return { fechado: build('1940-01-01', '2025-12-31'), recente: build('2026-01-01', end) };
+}
+function countArchive(page) {
+  const asked = []; page.on('request', request => { const url = new URL(request.url());
+    if (url.hostname === 'archive-api.open-meteo.com') asked.push([url.searchParams.get('start_date'), url.searchParams.get('end_date')]); });
+  return asked;
+}
+test('com a série publicada, o histórico só pede à fonte os dias novos, e depois mais nada', async ({ page }) => {
+  await mockWeather(page, { published: publishedDaily() });
+  const asked = countArchive(page);
+  await page.goto('/#historico'); await expect(page.locator('#history-content')).toBeVisible();
+  await expect(page.locator('#history-status')).toContainText('Último dia com dados na consulta: 18/09/2026');
+  expect(asked).toEqual([['2026-05-19', '2026-09-18']]);
+  await page.getByRole('button', { name: 'Todos', exact: true }).click();
+  await expect(page.locator('#history-matrix tbody tr')).toHaveCount(87);
+  await page.locator('[data-tab="mudanca"]').click(); await expect(page.locator('#change-content')).toBeVisible();
+  // Quarenta dias depois: os anos fechados continuam guardados, só a cauda vai à rede.
+  await page.clock.setFixedTime(new Date('2026-11-02T15:00:00Z'));
+  await page.reload(); await expect(page.locator('#change-status')).toHaveText('ERA5 · São Paulo, Brasil');
+  await page.locator('[data-tab="historico"]').click(); await expect(page.locator('#history-status')).toContainText('28/10/2026');
+  expect(asked).toEqual([['2026-05-19', '2026-09-18'], ['2026-05-27', '2026-10-28']]);
+});
+test('cidade sem série publicada baixa os anos uma vez e não os repete meses depois', async ({ page }) => {
+  await mockWeather(page); const asked = countArchive(page);
+  await page.goto('/#historico'); await expect(page.locator('#history-content')).toBeVisible();
+  expect(asked).toEqual([['2007-01-01', '2016-12-31'], ['2017-01-01', '2026-09-18']]);
+  await page.clock.setFixedTime(new Date('2026-12-21T15:00:00Z')); asked.length = 0;
+  await page.reload(); await expect(page.locator('#history-status')).toContainText('16/12/2026');
+  expect(asked).toEqual([['2026-05-27', '2026-12-16']]);
+});
+test('sem rede para os dias novos, o que está guardado continua na tela', async ({ page }) => {
+  await mockWeather(page, { published: publishedDaily(), archiveFail: true });
+  await page.goto('/#historico'); await expect(page.locator('#history-content')).toBeVisible();
+  await expect(page.locator('#history-status')).toContainText('10/09/2026. Não consegui buscar os dias mais novos agora');
+  await expect(page.locator('#history-retry')).toBeVisible();
+  await expect(page.locator('#history-matrix tbody tr')).toHaveCount(20);
+  await page.locator('[data-tab="mudanca"]').click(); await expect(page.locator('#change-content')).toBeVisible();
+  await expect(page.locator('#change-status')).toContainText('o que já estava guardado');
+});
+test('mudança mostra veredito, faixa e mapa do mês escolhido, e lembra a escolha', async ({ page }, testInfo) => {
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await mockWeather(page, { published: publishedDaily() });
+  await page.goto('/#mudanca'); await expect(page.locator('#change-content')).toBeVisible();
+  await expect(page.locator('#change-month')).toHaveValue('8'); // Último mês encerrado em 23/09.
+  await expect(page.locator('#change-verdict strong')).toHaveText('Agosto ficou mais quente: é mudança, não acaso.');
+  await page.locator('#change-prev').click();
+  await expect(page.locator('#change-month')).toHaveValue('7');
+  await page.locator('#change-month').selectOption('1');
+  await expect(page.locator('#change-chart-title')).toHaveText('Temperatura média em janeiro (°C), 1940–\u20602026');
+  await expect(page.locator('#change-cards .metric strong')).toHaveText(['19,1 °C', '20,5 °C', '+1,4 °C']);
+  await expect(page.locator('#change-cards .metric small').nth(1)).toHaveText('2017–\u20602026');
+  await page.getByRole('button', { name: '30 anos', exact: true }).click();
+  await expect(page.locator('#change-cards .metric small').nth(1)).toHaveText('1997–\u20602026');
+  await expect(page.locator('#change-map tbody tr')).toHaveCount(13);
+  await expect(page.locator('#change-map thead th')).toHaveCount(10);
+  await page.locator('#change-metrics').getByRole('button', { name: 'Chuva', exact: true }).click();
+  await expect(page.locator('#change-verdict strong')).toHaveText('Não dá para dizer que janeiro mudou.');
+  await expect(page.locator('#change-map-caption')).toContainText('em %');
+  await page.locator('#change-map tbody button').nth(6).click();
+  await expect(page.locator('#change-month')).toHaveValue('7');
+  await noOverflow(page);
+  const heights = await page.locator('#mudanca button:visible, #mudanca select').evaluateAll(all => all.map(el => el.getBoundingClientRect().height));
+  expect(heights.every(height => height >= 44)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('mudanca.png'), fullPage: true });
+  await page.reload(); await expect(page.locator('#change-content')).toBeVisible();
+  await expect(page.locator('#change-month')).toHaveValue('7'); await pressed(page, '[data-change-metric="precip"]'); await pressed(page, '[data-change-window="30"]');
+  expect(errors).toEqual([]);
 });

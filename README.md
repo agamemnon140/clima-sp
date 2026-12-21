@@ -7,10 +7,10 @@ e para Valinhos, com modelo estatístico próprio, validação honesta e dashboa
 
 ## Consulta no celular
 
-O dashboard tem quatro abas: **Previsão**, **Histórico**, **Tendências** e **Sobre**.
+O dashboard tem cinco abas: **Previsão**, **Histórico**, **Mudança**, **Tendências** e **Sobre**.
 A barra de local traz atalhos para **São Paulo** e **Valinhos**, os dois pontos com modelo
 sazonal próprio, e a busca de qualquer outra cidade. A escolha vale para todas as abas:
-Previsão e Histórico consultam a cidade escolhida; Tendências e os painéis do modelo em Sobre
+Previsão, Histórico e Mudança consultam a cidade escolhida; Tendências e os painéis do modelo em Sobre
 mostram o ponto modelado dela ou, para as demais cidades, o mais próximo, com o aviso e a
 distância. No celular, a navegação fica na parte inferior, com áreas de toque de pelo menos 44 px,
 gráficos separados de temperatura e chuva e listas de valores que dispensam ampliar a tela.
@@ -44,15 +44,46 @@ ao toque ou ao passar o mouse, o período, o valor e a cobertura de dias. Tocar 
 semana ou ano abre seus dias. Não há exportação CSV nem comparação com a normal 1991–2020;
 intervalos de vários anos ficam mais legíveis em Ano × Mês ou Ano × Semana.
 
-Os dados ficam em cache por localização, fuso e ano no IndexedDB `clima-history-v2` (seis
-horas para os dois anos mais recentes, 30 dias para os anteriores); sem armazenamento
-disponível, o app usa cache em memória. Horas de sol vêm de `sunshine_duration` do ERA5,
-derivada da radiação (limiar de 120 W/m²), não de heliógrafo. ERA5 é reanálise em grade,
-não medição de estação, e tem cerca de cinco dias de defasagem.
+**Só os dias novos.** O que o aparelho já tem não é pedido de novo. São Paulo e Valinhos têm a
+série diária desde 1940 publicada com o site (`docs/data/[valinhos/]diario/`, gerada por
+[src/fetch_diario.py](src/fetch_diario.py)): o app a guarda na primeira visita e depois consulta
+o Open-Meteo só pela cauda. Nas outras cidades, os anos são baixados da fonte na primeira consulta
+(blocos de até dez anos, com espera automática quando ela limita as consultas por minuto) e ficam
+guardados do mesmo jeito. Regras, em [docs/js/history-plan.mjs](docs/js/history-plan.mjs): dia com
+mais de 120 dias já é definitivo e não expira; os mais recentes são conferidos junto com cada dia
+novo, porque o ERA5 os publica primeiro em versão preliminar (ERA5T). Se a busca dos dias novos
+falhar, o que está guardado continua na tela, com aviso. O armazenamento é o IndexedDB
+`clima-history-v2`, por localização, fuso e ano; sem ele, o app usa a memória da sessão.
+
+Horas de sol vêm de `sunshine_duration` do ERA5, derivada da radiação (limiar de 120 W/m²), não de
+heliógrafo. ERA5 é reanálise em grade, não medição de estação, e tem cerca de cinco dias de defasagem.
+
+## Mudança de longo prazo
+
+A aba **Mudança** responde se um mês mudou desde 1940. Escolhe-se o mês (ou o ano inteiro), a
+variável e a janela da média móvel (5, 10, 20 ou 30 anos; o padrão é 10). O cálculo está em
+[docs/js/mudanca.mjs](docs/js/mudanca.mjs) e usa a mesma série diária ERA5 do Histórico:
+
+- **Média móvel**: média do mês nos N anos até cada ano. Só entram meses completos. Mínima e máxima
+  são a média das mínimas e das máximas diárias, não o extremo do mês.
+- **Faixa do acaso**: ±1,96·s·√(1/N + 1/30) em torno da média de 1961–1990 (s = desvio-padrão do mês
+  naquele período). É onde a média móvel ficaria em 95% do tempo se nada tivesse mudado. Janela
+  curta tem faixa larga: 5 anos de um único mês são ruidosos.
+- **Veredito**: Mann–Kendall e Theil–Sen sobre os valores anuais, não sobre a média móvel. "Mudança
+  clara" exige p < 1% na série inteira, a mesma direção desde 1979 e a média dos últimos dez anos fora da
+  faixa do acaso. "Clara só desde 1979" e "indício" (p < 5%) marcam os casos em que as leituras não fecham. O veredito não depende da janela escolhida.
+- **Mapa mês × década**: diferença de cada década para 1961–1990 (chuva em %).
+
+Antes de 1979 a reanálise não tem satélites e há poucas observações no Brasil, por isso o ritmo desde
+1979 aparece à parte. A chuva é a variável menos confiável, e o ERA5 mal enxerga a ilha de calor urbana.
 
 **Fonte legada:** o pipeline sazonal existente usa a seleção automática da Archive API,
 embora versões anteriores o identificassem como ERA5. A série de Valinhos usa a mesma seleção,
-para os dois pontos serem comparáveis. O Histórico novo fixa `models=era5`.
+para os dois pontos serem comparáveis. Histórico e Mudança fixam `models=era5`: a
+seleção automática emenda fontes no meio da série. Comparada ao ERA5 em São Paulo, a temperatura média
+anual coincide até 1949, fica cerca de 0,7 °C abaixo nos anos 1980 e 1,4 °C abaixo de 2017 a 2019. Esses
+degraus escondem parte do aquecimento: 0,07 °C por década desde 1940, contra 0,21 °C no ERA5. O painel
+"Aquecimento de longo prazo", em Tendências, ainda usa essa série e traz o aviso.
 Os metadados foram corrigidos; a série e o modelo sazonais não foram recalculados nesta mudança.
 Pode haver diferenças entre as duas fontes. Migrar o modelo sazonal para ERA5 explícito
 exige reconstrução completa da série e nova validação, evitando misturar fontes no incremental.
@@ -70,7 +101,7 @@ npm run check
 npm test
 npx playwright install chromium webkit
 npm run test:ui
-python -m unittest tests.test_fetch_target   # download retomável do pipeline, sem rede
+python -m unittest tests.test_fetch_target tests.test_fetch_diario   # downloads do pipeline, sem rede
 ```
 
 Os testes de interface executam os fluxos em Chromium e WebKit com emulação de iPhone,
@@ -130,7 +161,9 @@ próprios; os índices climáticos são os mesmos.
 4. **Validação** ([src/hindcast.py](src/hindcast.py)): leave-one-year-out 1979–presente,
    com tercis e padronização recalculados dentro de cada dobra (sem vazamento).
    Métricas: RPSS vs. climatologia e taxa de acerto do tercil mais provável.
-5. **Previsão e publicação** ([src/forecast.py](src/forecast.py), [src/export_json.py](src/export_json.py)):
+5. **Série diária** ([src/fetch_diario.py](src/fetch_diario.py)): baixa a série ERA5 de cada local para as
+   abas Histórico e Mudança; independe do modelo.
+6. **Previsão e publicação** ([src/forecast.py](src/forecast.py), [src/export_json.py](src/export_json.py)):
    treina com todo o histórico, prevê com os índices mais recentes e grava os JSONs
    lidos pelo dashboard estático em [docs/](docs/).
 
@@ -159,6 +192,7 @@ só entra no modelo com a série completa.
 pip install -r requirements.txt
 python -m src.run_all          # pipeline completo, todos os locais (~1 min por local)
 python -m src.fetch_target valinhos --full  # refaz a série inteira de um local
+python -m src.fetch_diario valinhos --full  # idem, para a série diária do Histórico
 python -m http.server -d docs  # dashboard em http://localhost:8000
 ```
 

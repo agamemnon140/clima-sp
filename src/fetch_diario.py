@@ -8,8 +8,8 @@ ainda não estão publicados. São dois arquivos por local:
 - recente.json: do primeiro ano ainda aberto até o último dia disponível, regravado a cada execução.
 
 A fonte é a mesma da aba Histórico (models=era5), não a da série-alvo do modelo sazonal
-(src/fetch_target.py), que usa a seleção automática: ela troca de modelo no meio do caminho, o que
-é aceitável para prever anomalias, mas criaria degraus falsos numa série de 86 anos.
+(src/fetch_target.py), que usa a seleção automática: ela emenda fontes no meio do caminho e cria
+degraus de até 1,4 °C na temperatura anual (ver "Fonte legada" no README).
 
 O download é retomável: cada bloco é gravado na hora e a execução seguinte continua de onde parou.
 """
