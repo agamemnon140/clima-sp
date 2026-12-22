@@ -98,7 +98,11 @@ export function criarMudanca({ location, label, read, save }) {
       if (onde.timezone === 'auto') onde = await resolveLocation(onde, meu.signal);
       const { rows, failure } = await history(onde, '1940-01-01', todayIn(onde.timezone), meu.signal, {
         progress: texto => { if (!meu.signal.aborted && !meses) $('change-status').textContent = `${texto} A série desde 1940 só é baixada uma vez por cidade.`; },
-        onLocal: guardadas => { if (!meu.signal.aborted) mostrar(guardadas); },
+        onLocal: guardadas => {
+          if (meu.signal.aborted) return;
+          mostrar(guardadas);
+          $('change-status').textContent = `ERA5 · ${label(onde)} · Buscando só os dias novos…`;
+        },
       });
       if (meu.signal.aborted) return;
       if (!rows.length) throw new Error('A fonte não retornou a série deste local.');

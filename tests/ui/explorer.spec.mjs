@@ -541,3 +541,12 @@ test('média móvel aceita 3 anos e qualquer janela digitada, e lembra a escolha
   await expect(page.locator('#change-window-custom')).toBeHidden(); await expect(now).toHaveText('2017–\u20602026');
   expect(errors).toEqual([]);
 });
+test('mudança avisa que busca só os dias novos enquanto o gráfico já está na tela', async ({ page }) => {
+  await mockWeather(page, { published: publishedDaily() });
+  let release; const held = new Promise(resolve => { release = resolve; });
+  await page.route('https://archive-api.open-meteo.com/**', async route => { await held; await route.fallback(); });
+  await page.goto('/#mudanca'); await expect(page.locator('#change-content')).toBeVisible();
+  await expect(page.locator('#change-status')).toHaveText('ERA5 · São Paulo, Brasil · Buscando só os dias novos…');
+  release();
+  await expect(page.locator('#change-status')).toHaveText('ERA5 · São Paulo, Brasil');
+});
