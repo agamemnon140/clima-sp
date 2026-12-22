@@ -12,10 +12,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Clima">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=11">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script defer src="js/app.js?v=10"></script>
-  <script type="module" src="js/explorer.mjs?v=10"></script>
+  <script defer src="js/app.js?v=11"></script>
+  <script type="module" src="js/explorer.mjs?v=11"></script>
 </head>
 <body>
 <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
@@ -106,7 +106,10 @@
         <div id="change-cards" class="metrics change-cards"></div>
         <div class="chart-card">
           <h3 id="change-chart-title"></h3>
-          <fieldset><legend>Média móvel</legend><div class="segmented" id="change-windows"><button type="button" data-change-window="5" aria-pressed="false">5 anos</button><button type="button" data-change-window="10" aria-pressed="true">10 anos</button><button type="button" data-change-window="20" aria-pressed="false">20 anos</button><button type="button" data-change-window="30" aria-pressed="false">30 anos</button></div></fieldset>
+          <fieldset><legend>Média móvel</legend><div class="segmented segmented-windows" id="change-windows"><button type="button" data-change-window="3" aria-pressed="false">3 anos</button><button type="button" data-change-window="5" aria-pressed="false">5 anos</button><button type="button" data-change-window="10" aria-pressed="true">10 anos</button><button type="button" data-change-window="20" aria-pressed="false">20 anos</button><button type="button" data-change-window="30" aria-pressed="false">30 anos</button><button type="button" id="change-window-other" aria-pressed="false" aria-expanded="false" aria-controls="change-window-custom">Outra</button></div>
+            <div id="change-window-custom" hidden><label class="threshold-label" for="change-window-years">Quantos anos</label>
+            <div class="threshold-row"><button id="change-window-minus" type="button" aria-label="Diminuir a janela em 1 ano">−</button><div class="threshold-field"><input id="change-window-years" type="number" inputmode="numeric" step="1" autocomplete="off" aria-describedby="change-window-hint"><span>anos</span></div><button id="change-window-plus" type="button" aria-label="Aumentar a janela em 1 ano">+</button></div>
+            <p id="change-window-hint" class="chart-hint"></p></div></fieldset>
           <p class="change-key"><span><i data-change-key class="key-line"></i><span id="change-key-line">média móvel</span></span><span><i class="key-dot"></i>cada ano</span><span><i class="key-ref"></i>média 1961–1990</span><span id="change-key-band"><i class="key-band"></i>oscilação por acaso</span></p>
           <div class="chart-frame"><canvas id="change-chart" role="img"></canvas></div>
           <p id="change-selection" class="selection" aria-live="polite"></p>

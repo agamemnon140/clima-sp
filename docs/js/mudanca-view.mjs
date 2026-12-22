@@ -2,7 +2,7 @@
 import { addDays, todayIn } from './weather-data.mjs';
 import { history, resolveLocation } from './weather-api.mjs';
 import { cellStyle, gradientCSS } from './matrix.mjs';
-import { ANO, analisar, JANELAS, mapaDecadas, MESES, porMes, REFERENCIA, VARIAVEIS } from './mudanca.mjs';
+import { ANO, analisar, JANELA_MAX, JANELA_MIN, JANELAS, janelaValida, mapaDecadas, MESES, porMes, REFERENCIA, VARIAVEIS } from './mudanca.mjs';
 
 const $ = id => document.getElementById(id);
 const CHAVE = 'clima-mudanca';
@@ -29,8 +29,10 @@ export function criarMudanca({ location, label, read, save }) {
   const estado = {
     mes: Number.isInteger(salvo.mes) && salvo.mes >= 1 && salvo.mes <= ANO ? salvo.mes : mesPadrao,
     campo: VARIAVEIS[salvo.campo] ? salvo.campo : 'mean',
-    janela: JANELAS.includes(salvo.janela) ? salvo.janela : 10,
+    janela: janelaValida(salvo.janela) ? salvo.janela : 10,
+    outra: salvo.outra === true, // Campo de janela livre aberto.
   };
+  if (!JANELAS.includes(estado.janela)) estado.outra = true;
   let meses = null;
   let grafico = null;
   let controle = null;
@@ -48,14 +50,39 @@ export function criarMudanca({ location, label, read, save }) {
   function sincronizar() {
     $('change-month').value = String(estado.mes);
     document.querySelectorAll('[data-change-metric]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.changeMetric === estado.campo)));
-    document.querySelectorAll('[data-change-window]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.changeWindow) === estado.janela)));
+    document.querySelectorAll('[data-change-window]').forEach(b => b.setAttribute('aria-pressed', String(!estado.outra && Number(b.dataset.changeWindow) === estado.janela)));
+    $('change-window-other').setAttribute('aria-pressed', String(estado.outra));
+    $('change-window-other').setAttribute('aria-expanded', String(estado.outra));
+    $('change-window-custom').hidden = !estado.outra;
+    // Não reescreve o campo enquanto o valor digitado já é o que está em uso.
+    if ($('change-window-years').valueAsNumber !== estado.janela) $('change-window-years').value = String(estado.janela);
+    $('change-window-minus').disabled = estado.janela <= JANELA_MIN;
+    $('change-window-plus').disabled = estado.janela >= JANELA_MAX;
+  }
+  // Ao sair do campo: arredonda, traz para dentro dos limites e, se estiver vazio, volta ao valor em uso.
+  function confirmarJanela() {
+    const valor = $('change-window-years').valueAsNumber;
+    const janela = Number.isFinite(valor) ? Math.min(JANELA_MAX, Math.max(JANELA_MIN, Math.round(valor))) : estado.janela;
+    if (janela !== estado.janela) mudar({ janela });
+    $('change-window-years').value = String(janela);
   }
   $('change-form').addEventListener('submit', event => event.preventDefault());
   $('change-month').addEventListener('change', event => mudar({ mes: Number(event.target.value) }));
   $('change-prev').addEventListener('click', () => mudar({ mes: estado.mes === 1 ? ANO : estado.mes - 1 }));
   $('change-next').addEventListener('click', () => mudar({ mes: estado.mes === ANO ? 1 : estado.mes + 1 }));
   document.querySelectorAll('[data-change-metric]').forEach(b => b.addEventListener('click', () => mudar({ campo: b.dataset.changeMetric })));
-  document.querySelectorAll('[data-change-window]').forEach(b => b.addEventListener('click', () => mudar({ janela: Number(b.dataset.changeWindow) })));
+  document.querySelectorAll('[data-change-window]').forEach(b => b.addEventListener('click', () => mudar({ janela: Number(b.dataset.changeWindow), outra: false })));
+  $('change-window-other').addEventListener('click', () => mudar({ outra: true }));
+  $('change-window-minus').addEventListener('click', () => mudar({ janela: Math.max(JANELA_MIN, estado.janela - 1) }));
+  $('change-window-plus').addEventListener('click', () => mudar({ janela: Math.min(JANELA_MAX, estado.janela + 1) }));
+  $('change-window-years').min = String(JANELA_MIN); $('change-window-years').max = String(JANELA_MAX);
+  // O gráfico acompanha a digitação; um valor ainda incompleto (o "1" de "15") só espera.
+  $('change-window-years').addEventListener('input', event => {
+    const janela = event.target.valueAsNumber;
+    if (janelaValida(janela) && janela !== estado.janela) mudar({ janela });
+  });
+  $('change-window-years').addEventListener('change', confirmarJanela);
+  $('change-window-years').addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); confirmarJanela(); } });
   $('change-retry').addEventListener('click', () => carregar());
 
   async function carregar() {
@@ -156,6 +183,9 @@ export function criarMudanca({ location, label, read, save }) {
     $('change-chart-title').textContent = `${v.nome[0].toUpperCase()}${v.nome.slice(1)} ${emMes(mes)} (${v.unidade}), ${periodo(1940, a.ultimo)}`;
     document.querySelectorAll('[data-change-key]').forEach(marca => { marca.style.setProperty('--cor', cor); });
     $('change-key-line').textContent = `média de ${janela} anos`;
+    const inicio = a.ultimo - janela + 1;
+    $('change-window-hint').textContent = `De ${JANELA_MIN} a ${JANELA_MAX} anos.${inicio <= REFERENCIA.ate
+      ? ` Com ${janela}, “Agora” começa em ${inicio} e repete anos de ${REF}: a diferença fica menor do que é.` : ''}`;
     $('change-key-band').hidden = !a.faixa;
     grafico?.destroy(); grafico = null;
     selecionar(a, serie, a.ultimo);

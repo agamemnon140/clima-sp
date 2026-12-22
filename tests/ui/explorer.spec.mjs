@@ -489,7 +489,7 @@ test('mudança mostra veredito, faixa e mapa do mês escolhido, e lembra a escol
   await expect(page.locator('#change-chart-title')).toHaveText('Temperatura média em janeiro (°C), 1940–\u20602026');
   await expect(page.locator('#change-cards .metric strong')).toHaveText(['19,1 °C', '20,5 °C', '+1,4 °C']);
   await expect(page.locator('#change-cards .metric small').nth(1)).toHaveText('2017–\u20602026');
-  await page.getByRole('button', { name: '30 anos', exact: true }).click();
+  await page.locator('#change-windows').getByRole('button', { name: '30 anos', exact: true }).click();
   await expect(page.locator('#change-cards .metric small').nth(1)).toHaveText('1997–\u20602026');
   await expect(page.locator('#change-map tbody tr')).toHaveCount(13);
   await expect(page.locator('#change-map thead th')).toHaveCount(10);
@@ -504,5 +504,40 @@ test('mudança mostra veredito, faixa e mapa do mês escolhido, e lembra a escol
   await page.screenshot({ path: testInfo.outputPath('mudanca.png'), fullPage: true });
   await page.reload(); await expect(page.locator('#change-content')).toBeVisible();
   await expect(page.locator('#change-month')).toHaveValue('7'); await pressed(page, '[data-change-metric="precip"]'); await pressed(page, '[data-change-window="30"]');
+  expect(errors).toEqual([]);
+});
+test('média móvel aceita 3 anos e qualquer janela digitada, e lembra a escolha', async ({ page }, testInfo) => {
+  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  await mockWeather(page, { published: publishedDaily() });
+  await page.goto('/#mudanca'); await expect(page.locator('#change-content')).toBeVisible();
+  const now = page.locator('#change-cards .metric small').nth(1), years = page.locator('#change-window-years');
+  await expect(page.locator('#change-window-custom')).toBeHidden();
+  await page.locator('#change-windows').getByRole('button', { name: '3 anos', exact: true }).click();
+  await expect(now).toHaveText('2024–\u20602026'); await expect(page.locator('#change-key-line')).toHaveText('média de 3 anos');
+  const verdict = await page.locator('#change-verdict').textContent();
+  await page.locator('#change-window-other').click();
+  await expect(years).toHaveValue('3'); await pressed(page, '#change-window-other');
+  await expect(page.locator('#change-windows [aria-pressed="true"]')).toHaveCount(1);
+  await page.locator('#change-window-plus').click();
+  await expect(years).toHaveValue('4'); await expect(now).toHaveText('2023–\u20602026');
+  await years.fill(''); await years.pressSequentially('1'); // Ainda incompleto: a tela espera.
+  await expect(now).toHaveText('2023–\u20602026');
+  await years.pressSequentially('5');
+  await expect(years).toHaveValue('15'); await expect(now).toHaveText('2012–\u20602026');
+  await expect(page.locator('#change-verdict')).toHaveText(verdict); // O veredito não depende da janela.
+  await expect(page.locator('#change-window-hint')).toHaveText('De 2 a 50 anos.');
+  await noOverflow(page);
+  const heights = await page.locator('#mudanca button:visible, #change-window-years').evaluateAll(all => all.map(el => el.getBoundingClientRect().height));
+  expect(heights.every(height => height >= 44)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('janela.png'), fullPage: true });
+  await years.fill('99'); await years.press('Enter');
+  await expect(years).toHaveValue('50'); await expect(now).toHaveText('1977–\u20602026');
+  await expect(page.locator('#change-window-plus')).toBeDisabled();
+  await expect(page.locator('#change-window-hint')).toContainText('“Agora” começa em 1977');
+  await years.fill(''); await years.blur(); await expect(years).toHaveValue('50');
+  await years.fill('7'); await page.reload(); await expect(page.locator('#change-content')).toBeVisible();
+  await expect(years).toHaveValue('7'); await expect(now).toHaveText('2020–\u20602026');
+  await page.locator('#change-windows').getByRole('button', { name: '10 anos', exact: true }).click();
+  await expect(page.locator('#change-window-custom')).toBeHidden(); await expect(now).toHaveText('2017–\u20602026');
   expect(errors).toEqual([]);
 });

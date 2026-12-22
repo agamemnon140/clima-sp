@@ -61,7 +61,7 @@ heliógrafo. ERA5 é reanálise em grade, não medição de estação, e tem cer
 ## Mudança de longo prazo
 
 A aba **Mudança** responde se um mês mudou desde 1940. Escolhe-se o mês (ou o ano inteiro), a
-variável e a janela da média móvel (5, 10, 20 ou 30 anos; o padrão é 10). O cálculo está em
+variável e a janela da média móvel (3, 5, 10, 20 ou 30 anos, ou qualquer valor de 2 a 50 em "Outra"; o padrão é 10). O cálculo está em
 [docs/js/mudanca.mjs](docs/js/mudanca.mjs) e usa a mesma série diária ERA5 do Histórico:
 
 - **Média móvel**: média do mês nos N anos até cada ano. Só entram meses completos. Mínima e máxima

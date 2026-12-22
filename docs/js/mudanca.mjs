@@ -2,7 +2,9 @@
 export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto',
   'setembro', 'outubro', 'novembro', 'dezembro'];
 export const ANO = 13; // "Ano inteiro" ocupa a posição depois de dezembro.
-export const JANELAS = [5, 10, 20, 30];
+export const JANELAS = [3, 5, 10, 20, 30]; // Atalhos; "Outra" aceita qualquer valor entre os limites.
+export const JANELA_MIN = 2, JANELA_MAX = 50; // Acima disso sobram poucos pontos numa série desde 1940.
+export const janelaValida = valor => Number.isInteger(valor) && valor >= JANELA_MIN && valor <= JANELA_MAX;
 // Aqui mínima e máxima são a média das mínimas e das máximas de cada dia, não o extremo do mês:
 // um único dia fora da curva não pode decidir se o clima mudou.
 export const VARIAVEIS = {

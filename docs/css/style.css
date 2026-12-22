@@ -240,6 +240,7 @@ legend { font-weight: 600; padding: 0; margin-bottom: .5rem; }
 .legend-miss { background: #fff; border: 1px solid #c6d4e0; }
 #custom-range .period-navigation { margin: .5rem 0 .9rem; }
 /* Mudança: média móvel de um mês e mapa mês × década. */
+.segmented-windows { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr)); }
 .segmented-five { grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.6rem), 1fr)); }
 .segmented-five button { font-size: .85rem; padding: .5rem 0; }
 #change-form fieldset:last-child, .chart-card fieldset { margin-bottom: .5rem; }
